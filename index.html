@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>JVV Bom Jardim</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F6F7FB;
+  --card:#FFFFFF;
+  --ink:#14162B;
+  --ink-soft:#5B5F7A;
+  --border:#E4E6F0;
+  --lime:#C6FF4D;
+  --lime-ink:#3C5200;
+  --magenta:#FF3DAE;
+  --cyan:#33F0FF;
+  --purple:#8B5CF6;
+  --red:#FF5D5D;
+  --shadow:0 4px 24px rgba(20,22,43,0.06);
+  --shadow-lg:0 12px 40px rgba(20,22,43,0.12);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Satoshi',system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Clash Display',sans-serif;letter-spacing:-0.01em;}
+::selection{background:var(--lime);color:var(--ink);}
+button{font-family:inherit;cursor:pointer;border:none;}
+input,select{font-family:inherit;}
+a{color:inherit;}
+
+/* ---------- LOGIN ---------- */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(198,255,77,0.25), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(255,61,174,0.18), transparent 40%),
+    var(--bg);
+  padding:24px;
+}
+.login-card{
+  background:var(--card);border-radius:24px;box-shadow:var(--shadow-lg);
+  padding:44px 32px;max-width:400px;width:100%;text-align:center;
+  border:1px solid var(--border);
+}
+.login-badge{
+  display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--lime);
+  font-size:12px;font-weight:700;padding:6px 14px;border-radius:100px;margin-bottom:20px;
+  text-transform:uppercase;letter-spacing:0.08em;
+}
+.login-card h1{font-size:30px;margin:0 0 6px;line-height:1.1;}
+.login-card p{color:var(--ink-soft);font-size:15px;margin:0 0 28px;}
+.google-btn{
+  width:100%;background:var(--ink);color:#fff;padding:15px;border-radius:14px;
+  font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .15s ease;
+}
+.google-btn:active{transform:scale(0.97);}
+.login-note{margin-top:18px;font-size:13px;color:var(--ink-soft);}
+#loginError{color:var(--red);font-size:14px;margin-top:14px;font-weight:700;display:none;}
+#loginLoading{display:none;margin-top:18px;color:var(--ink-soft);font-size:14px;}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;}
+.shell{display:flex;min-height:100vh;}
+.sidebar{
+  width:230px;background:var(--card);border-right:1px solid var(--border);
+  padding:24px 16px;display:flex;flex-direction:column;gap:4px;
+  position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .25s ease;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;}
+.brand-dot{width:12px;height:12px;border-radius:4px;background:var(--lime);box-shadow:0 0 12px var(--lime);}
+.brand span{font-family:'Clash Display',sans-serif;font-weight:700;font-size:18px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+  color:var(--ink-soft);font-weight:700;font-size:14px;background:none;text-align:left;width:100%;
+}
+.nav-item .ic{width:20px;height:20px;flex-shrink:0;}
+.nav-item.active{background:var(--ink);color:var(--lime);}
+.nav-item:not(.active):hover{background:var(--bg);}
+.sidebar-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 6px;}
+.avatar{width:34px;height:34px;border-radius:100px;background:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--ink);flex-shrink:0;}
+.user-chip div{overflow:hidden;}
+.user-chip .un{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-chip .ue{font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.logout-btn{background:none;color:var(--ink-soft);font-size:12px;font-weight:700;padding:8px 6px;width:100%;text-align:left;}
+.logout-btn:hover{color:var(--red);}
+
+.menuBtn{display:none;position:fixed;top:16px;left:16px;z-index:60;background:var(--ink);color:#fff;width:42px;height:42px;border-radius:12px;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(20,22,43,0.4);z-index:45;}
+
+.main{margin-left:230px;flex:1;padding:28px 32px 80px;max-width:1200px;}
+.page{display:none;}
+.page.active{display:block;animation:fadein .3s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.pagehead h1{font-size:28px;margin:0;}
+.pagehead p{color:var(--ink-soft);margin:4px 0 0;font-size:14px;}
+
+.btn{padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:var(--ink);color:var(--lime);}
+.btn-primary:active{transform:scale(0.97);}
+.btn-outline{background:var(--card);color:var(--ink);border:1.5px solid var(--border);}
+.btn-danger{background:#FFF0F0;color:var(--red);}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px;}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:22px;}
+
+/* ---------- DASHBOARD ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px;}
+.kpi{background:var(--card);border-radius:16px;padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow);}
+.kpi .lbl{font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.kpi .val{font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;margin-top:4px;}
+.kpi.pos .val{color:#2E7D32;}
+.kpi.neg .val{color:var(--red);}
+.kpi .sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+.trail-card{background:var(--ink);border-radius:24px;padding:28px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;}
+.trail-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;flex-wrap:wrap;gap:10px;}
+.trail-top h2{color:var(--lime);font-size:20px;margin:0 0 4px;}
+.trail-top p{color:rgba(255,255,255,0.6);font-size:13px;margin:0;}
+.trail-pct{font-family:'Clash Display',sans-serif;font-size:38px;font-weight:700;color:var(--lime);}
+.trail-svg-wrap{margin-top:18px;position:relative;z-index:2;}
+.trail-nums{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:rgba(255,255,255,0.65);position:relative;z-index:2;}
+.trail-nums b{color:#fff;}
+
+.dash-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr;}}
+.card h3{font-size:15px;margin:0 0 14px;}
+.rank-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.rank-row:last-child{border:none;}
+.rank-name{display:flex;align-items:center;gap:10px;font-weight:700;}
+.rank-badge{width:22px;height:22px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--ink-soft);flex-shrink:0;}
+.rank-val{font-weight:800;}
+.rank-val.lime{color:#2E7D32;}
+
+/* ---------- PRODUTOS ---------- */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.prod-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);}
+.prod-photo{width:100%;aspect-ratio:1;background:var(--bg) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:12px;position:relative;}
+.prod-photo .stockflag{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:100px;}
+.prod-body{padding:12px 14px 14px;}
+.prod-body .pn{font-weight:800;font-size:14px;margin-bottom:2px;}
+.prod-body .pc{font-size:11px;color:var(--ink-soft);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em;}
+.prod-body .pp{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;}
+.prod-body .pe{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.prod-actions{display:flex;gap:6px;margin-top:10px;}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,22,43,0.5);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);}
+.modal{background:var(--card);border-radius:22px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;box-shadow:var(--shadow-lg);}
+.modal h2{font-size:20px;margin:0 0 18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:14px;background:var(--bg);}
+.field input:focus,.field select:focus{outline:2px solid var(--lime);border-color:transparent;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+.photo-upload{border:2px dashed var(--border);border-radius:14px;padding:16px;text-align:center;cursor:pointer;position:relative;}
+.photo-upload img{max-width:100%;max-height:120px;border-radius:10px;}
+.photo-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.photo-upload p{font-size:12px;color:var(--ink-soft);margin:6px 0 0;}
+
+/* ---------- VENDAS ---------- */
+.venda-topbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+.sell-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.sell-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);text-align:left;transition:transform .12s ease;}
+.sell-card:active{transform:scale(0.96);}
+.sell-card .sp{width:100%;aspect-ratio:1;background:var(--bg) center/cover no-repeat;}
+.sell-card .sb{padding:10px 12px 12px;}
+.sell-card .sn{font-weight:800;font-size:13px;}
+.sell-card .sv{font-family:'Clash Display',sans-serif;font-size:15px;color:#2E7D32;font-weight:700;}
+.sell-card:disabled{opacity:0.4;}
+
+.qty-control{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0;}
+.qty-btn{width:44px;height:44px;border-radius:100px;background:var(--bg);border:1.5px solid var(--border);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.qty-num{font-family:'Clash Display',sans-serif;font-size:30px;font-weight:700;min-width:44px;text-align:center;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:12px 14px;margin:14px 0;}
+.toggle-row span{font-size:13px;font-weight:700;}
+.switch{position:relative;width:44px;height:26px;background:var(--border);border-radius:100px;flex-shrink:0;}
+.switch.on{background:var(--magenta);}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:100px;background:#fff;transition:transform .18s ease;}
+.switch.on::after{transform:translateX(18px);}
+.total-display{text-align:center;background:var(--ink);color:var(--lime);border-radius:16px;padding:18px;margin:14px 0;}
+.total-display .tl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,0.55);}
+.total-display .tv{font-family:'Clash Display',sans-serif;font-size:32px;font-weight:700;}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--lime);padding:14px 24px;border-radius:100px;
+  font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);z-index:200;opacity:0;
+  transition:all .3s ease;display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.empty{text-align:center;padding:40px 20px;color:var(--ink-soft);}
+.empty .ic{font-size:36px;margin-bottom:8px;}
+
+/* ---------- CONFIG ---------- */
+.email-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:12px;margin-bottom:8px;font-size:13px;}
+.email-row .em{font-weight:700;}
+.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:100px;text-transform:uppercase;background:var(--lime);color:var(--lime-ink);margin-left:8px;}
+.role-tag.vend{background:var(--card);color:var(--ink-soft);border:1px solid var(--border);}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:76px 16px 60px;}
+  .menuBtn{display:flex;}
+  .backdrop.show{display:block;}
+  .field-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-badge">● missão jpn</div>
+    <h1>JVV Bom Jardim</h1>
+    <p>Registro de vendas e painel de arrecadação da turma rumo ao congresso de missões.</p>
+    <button class="google-btn" id="googleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.9c1.7-1.57 2.7-3.88 2.7-6.64z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.27c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.34C2.38 15.98 5.48 18 9 18z"/><path fill="#fff" d="M3.95 10.69A5.4 5.4 0 013.68 9c0-.59.1-1.16.27-1.69V4.97H.9A9 9 0 000 9c0 1.45.35 2.83.9 4.03l3.05-2.34z"/><path fill="#fff" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.38 2.02.9 4.97l3.05 2.34C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+      Entrar com Google
+    </button>
+    <div id="loginLoading">Verificando acesso...</div>
+    <div id="loginError"></div>
+    <p class="login-note">Acesso liberado só pra equipe cadastrada. Fale com o coordenador se não conseguir entrar.</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <button class="menuBtn" id="menuBtn">☰</button>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-dot"></div><span>JVV Bom Jardim</span></div>
+      <button class="nav-item active" data-page="dashboard">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-page="vendas">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.6 12.4a2 2 0 002 1.6h9a2 2 0 002-1.9L22 7H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+        Registrar Venda
+      </button>
+      <button class="nav-item" data-page="produtos">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Produtos
+      </button>
+      <button class="nav-item" data-page="config">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.5 1z"/></svg>
+        Configurações
+      </button>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">?</div>
+          <div><div class="un" id="userName">—</div><div class="ue" id="userEmail">—</div></div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="pagehead">
+          <div><h1>Dashboard</h1><p>Como estamos indo rumo ao JPN</p></div>
+        </div>
+
+        <div class="trail-card">
+          <div class="trail-top">
+            <div><h2>Trilha da Missão</h2><p id="trailSub">Meta de arrecadação para o congresso</p></div>
+            <div class="trail-pct" id="trailPct">0%</div>
+          </div>
+          <div class="trail-svg-wrap"><svg id="trailSvg" viewBox="0 0 600 90" style="width:100%;height:auto;"></svg></div>
+          <div class="trail-nums"><span>R$ 0</span><span><b id="trailArrecadado">R$ 0</b> arrecadados</span><span id="trailMeta">Meta: R$ 0</span></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi pos"><div class="lbl">Entradas</div><div class="val" id="kpiEntradas">R$ 0</div><div class="sub" id="kpiVendasQtd">0 vendas</div></div>
+          <div class="kpi neg"><div class="lbl">Custo (saídas)</div><div class="val" id="kpiSaidas">R$ 0</div></div>
+          <div class="kpi"><div class="lbl">Lucro</div><div class="val" id="kpiLucro">R$ 0</div></div>
+          <div class="kpi"><div class="lbl">Margem</div><div class="val" id="kpiMargem">0%</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h3>Vendas por dia</h3>
+            <canvas id="chartDias" height="160"></canvas>
+          </div>
+          <div class="card">
+            <h3>Produtos mais vendidos</h3>
+            <div id="rankQtd"></div>
+          </div>
+          <div class="card">
+            <h3>Maior lucratividade (margem)</h3>
+            <div id="rankMargem"></div>
+          </div>
+          <div class="card">
+            <h3>Ranking de vendedores</h3>
+            <div id="rankVend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VENDAS -->
+      <section class="page" id="page-vendas">
+        <div class="pagehead">
+          <div><h1>Registrar Venda</h1><p>Toque no produto vendido</p></div>
+        </div>
+        <div class="venda-topbar">
+          <span style="font-size:13px;color:var(--ink-soft);" id="minhasVendasHoje">0 vendas suas hoje</span>
+          <button class="btn btn-outline btn-sm" id="undoBtn">↩ Desfazer última venda</button>
+        </div>
+        <div class="sell-grid" id="sellGrid"></div>
+      </section>
+
+      <!-- PRODUTOS -->
+      <section class="page" id="page-produtos">
+        <div class="pagehead">
+          <div><h1>Produtos</h1><p>Catálogo, preços e estoque</p></div>
+          <button class="btn btn-primary" id="novoProdutoBtn">+ Novo produto</button>
+        </div>
+        <div class="prod-grid" id="prodGrid"></div>
+      </section>
+
+      <!-- CONFIG -->
+      <section class="page" id="page-config">
+        <div class="pagehead"><div><h1>Configurações</h1><p>Meta da campanha e equipe autorizada</p></div></div>
+        <div class="dash-grid">
+          <div class="card">
+            <h3>Meta de arrecadação</h3>
+            <div class="field"><label>Valor da meta (R$)</label><input type="number" id="metaValorInput" placeholder="Ex: 15000"></div>
+            <div class="field"><label>Descrição</label><input type="text" id="metaDescInput" placeholder="Ex: Congresso JPN 2026"></div>
+            <button class="btn btn-primary" id="salvarMetaBtn">Salvar meta</button>
+          </div>
+          <div class="card">
+            <h3>Equipe autorizada</h3>
+            <div class="field"><label>Adicionar e-mail Gmail</label>
+              <div style="display:flex;gap:8px;">
+                <input type="email" id="novoEmailInput" placeholder="nome@gmail.com" style="flex:1;">
+                <button class="btn btn-primary btn-sm" id="addEmailBtn">Add</button>
+              </div>
+            </div>
+            <div id="emailList" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Produto -->
+<div class="modal-overlay" id="prodModalOverlay">
+  <div class="modal">
+    <h2 id="prodModalTitle">Novo produto</h2>
+    <div class="field">
+      <label>Foto do produto</label>
+      <div class="photo-upload" id="photoUploadBox">
+        <img id="photoPreview" style="display:none;">
+        <div id="photoPlaceholder">📷<p>Toque para escolher uma foto</p></div>
+        <input type="file" accept="image/*" id="photoInput">
+      </div>
+    </div>
+    <div class="field"><label>Nome do produto</label><input type="text" id="pNome" placeholder="Ex: Camiseta JPN"></div>
+    <div class="field-row">
+      <div class="field"><label>Preço de venda (R$)</label><input type="number" step="0.01" id="pPrecoVenda"></div>
+      <div class="field"><label>Preço de compra (R$)</label><input type="number" step="0.01" id="pPrecoCompra"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Estoque atual</label><input type="number" id="pEstoque"></div>
+      <div class="field"><label>Estoque mínimo</label><input type="number" id="pEstoqueMin" value="0"></div>
+    </div>
+    <div class="field"><label>Categoria</label><input type="text" id="pCategoria" placeholder="Ex: Bebidas, Comidas, Artesanato"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="prodCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="prodSalvarBtn">Salvar produto</button>
+    </div>
+    <button class="btn btn-danger btn-sm" id="prodExcluirBtn" style="width:100%;margin-top:10px;display:none;">Excluir produto</button>
+  </div>
+</div>
+
+<!-- Modal Venda -->
+<div class="modal-overlay" id="vendaModalOverlay">
+  <div class="modal">
+    <h2 id="vendaModalTitle">Produto</h2>
+    <div class="qty-control">
+      <button class="qty-btn" id="qtyMinus">−</button>
+      <div class="qty-num" id="qtyNum">1</div>
+      <button class="qty-btn" id="qtyPlus">+</button>
+    </div>
+    <div class="toggle-row">
+      <span>Preço personalizado (oferta)</span>
+      <div class="switch" id="customToggle"></div>
+    </div>
+    <div class="field" id="customPriceField" style="display:none;">
+      <label>Valor total da venda (R$)</label>
+      <input type="number" step="0.01" id="customPriceInput" placeholder="Ex: 20,00">
+    </div>
+    <div class="total-display">
+      <div class="tl">Total da venda</div>
+      <div class="tv" id="vendaTotalDisplay">R$ 0,00</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="vendaCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="vendaConfirmBtn">Confirmar venda</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
+  deleteDoc, query, orderBy, limit, where, onSnapshot, increment, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDNF9zV5iI0pSTvUsfFr6hqDZy1K-IG2po",
+  authDomain: "jvv-bom-jardim.firebaseapp.com",
+  projectId: "jvv-bom-jardim",
+  storageBucket: "jvv-bom-jardim.firebasestorage.app",
+  messagingSenderId: "960600573499",
+  appId: "1:960600573499:web:edea49d88a6dabd950fe1e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+// Comprime uma imagem no navegador e devolve um data URL pequeno (evita precisar do Firebase Storage/Blaze)
+function comprimirImagem(file, maxSide=400, qualidade=0.6){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w>h && w>maxSide){ h = Math.round(h*maxSide/w); w = maxSide; }
+        else if(h>=w && h>maxSide){ w = Math.round(w*maxSide/h); h = maxSide; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg', qualidade));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+let currentUser = null;
+let currentUserDoc = null; // { nome, papel, ativo }
+let produtos = [];
+let vendas = [];
+let unsubProdutos = null, unsubVendas = null, unsubAuth = null;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function brl(v){
+  return (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function emailKey(email){
+  return email.toLowerCase().trim();
+}
+
+/* ---------------- AUTH ---------------- */
+document.getElementById('googleLoginBtn').addEventListener('click', async ()=>{
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('loginLoading').style.display='block';
+  try{
+    await signInWithPopup(auth, provider);
+  }catch(e){
+    document.getElementById('loginLoading').style.display='none';
+    document.getElementById('loginError').textContent = 'Não foi possível entrar: ' + e.message;
+    document.getElementById('loginError').style.display='block';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=> signOut(auth));
+
+onAuthStateChanged(auth, async (user)=>{
+  document.getElementById('loginLoading').style.display='none';
+  if(!user){
+    currentUser = null; currentUserDoc = null;
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('app').style.display='none';
+    if(unsubProdutos) unsubProdutos();
+    if(unsubVendas) unsubVendas();
+    return;
+  }
+  const email = user.email;
+  const authDocRef = doc(db, 'autorizados', emailKey(email));
+  const snap = await getDoc(authDocRef);
+  if(!snap.exists() || snap.data().ativo === false){
+    document.getElementById('loginError').textContent = 'Seu e-mail (' + email + ') ainda não está liberado. Fale com o coordenador.';
+    document.getElementById('loginError').style.display='block';
+    await signOut(auth);
+    return;
+  }
+  currentUser = user;
+  currentUserDoc = snap.data();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('userName').textContent = currentUserDoc.nome || user.displayName || email;
+  document.getElementById('userEmail').textContent = email;
+  document.getElementById('userAvatar').textContent = (currentUserDoc.nome || user.displayName || email)[0].toUpperCase();
+  document.getElementById('page-config').style.display = currentUserDoc.papel === 'admin' ? '' : 'none';
+  document.querySelector('.nav-item[data-page="config"]').style.display = currentUserDoc.papel === 'admin' ? '' : 'none';
+  initData();
+});
+
+/* ---------------- NAV ---------------- */
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+btn.dataset.page).classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('show');
+  });
+});
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('backdrop').classList.toggle('show');
+});
+document.getElementById('backdrop').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('show');
+});
+
+/* ---------------- DATA SYNC ---------------- */
+function initData(){
+  unsubProdutos = onSnapshot(collection(db,'produtos'), snap=>{
+    produtos = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderProdutos();
+    renderSellGrid();
+    renderDashboard();
+  });
+  unsubVendas = onSnapshot(query(collection(db,'vendas'), orderBy('criadoEm','desc'), limit(500)), snap=>{
+    vendas = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderDashboard();
+    renderMinhasVendasHoje();
+  });
+  onSnapshot(doc(db,'metas','atual'), snap=>{
+    window.__meta = snap.exists()? snap.data() : {valorMeta:0, descricao:'Defina a meta em Configurações'};
+    renderDashboard();
+    if(snap.exists()){
+      document.getElementById('metaValorInput').value = snap.data().valorMeta || '';
+      document.getElementById('metaDescInput').value = snap.data().descricao || '';
+    }
+  });
+  if(currentUserDoc.papel === 'admin'){
+    onSnapshot(collection(db,'autorizados'), snap=>{
+      renderEmailList(snap.docs.map(d=>({id:d.id, ...d.data()})));
+    });
+  }
+}
+
+/* ---------------- PRODUTOS ---------------- */
+let editingProdutoId = null;
+let photoFile = null;
+
+document.getElementById('novoProdutoBtn').addEventListener('click', ()=> openProdutoModal());
+document.getElementById('prodCancelBtn').addEventListener('click', ()=> closeProdutoModal());
+document.getElementById('photoInput').addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  photoFile = f;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    document.getElementById('photoPreview').src = ev.target.result;
+    document.getElementById('photoPreview').style.display='block';
+    document.getElementById('photoPlaceholder').style.display='none';
+  };
+  reader.readAsDataURL(f);
+});
+
+function openProdutoModal(produto){
+  editingProdutoId = produto ? produto.id : null;
+  photoFile = null;
+  document.getElementById('prodModalTitle').textContent = produto ? 'Editar produto' : 'Novo produto';
+  document.getElementById('pNome').value = produto?.nome || '';
+  document.getElementById('pPrecoVenda').value = produto?.precoVenda || '';
+  document.getElementById('pPrecoCompra').value = produto?.precoCompra || '';
+  document.getElementById('pEstoque').value = produto?.estoque ?? '';
+  document.getElementById('pEstoqueMin').value = produto?.estoqueMinimo ?? 0;
+  document.getElementById('pCategoria').value = produto?.categoria || '';
+  if(produto?.fotoURL){
+    document.getElementById('photoPreview').src = produto.fotoURL;
+    document.getElementById('photoPreview').style.display='block';
+    document.getElementById('photoPlaceholder').style.display='none';
+  }else{
+    document.getElementById('photoPreview').style.display='none';
+    document.getElementById('photoPlaceholder').style.display='block';
+  }
+  document.getElementById('prodExcluirBtn').style.display = produto ? 'block' : 'none';
+  document.getElementById('prodModalOverlay').style.display='flex';
+}
+function closeProdutoModal(){
+  document.getElementById('prodModalOverlay').style.display='none';
+  document.getElementById('photoInput').value='';
+}
+
+document.getElementById('prodSalvarBtn').addEventListener('click', async ()=>{
+  const nome = document.getElementById('pNome').value.trim();
+  const precoVenda = parseFloat(document.getElementById('pPrecoVenda').value);
+  const precoCompra = parseFloat(document.getElementById('pPrecoCompra').value) || 0;
+  const estoque = parseInt(document.getElementById('pEstoque').value) || 0;
+  const estoqueMinimo = parseInt(document.getElementById('pEstoqueMin').value) || 0;
+  const categoria = document.getElementById('pCategoria').value.trim();
+  if(!nome || !precoVenda){ toast('Preencha nome e preço de venda'); return; }
+
+  const btn = document.getElementById('prodSalvarBtn');
+  btn.textContent = 'Salvando...'; btn.disabled = true;
+
+  let fotoURL = null;
+  try{
+    if(photoFile){
+      fotoURL = await comprimirImagem(photoFile, 400, 0.6);
+      if(fotoURL.length > 700000){ // ainda grande, comprime mais
+        fotoURL = await comprimirImagem(photoFile, 300, 0.4);
+      }
+    }
+    const data = { nome, precoVenda, precoCompra, estoque, estoqueMinimo, categoria, ativo:true };
+    if(fotoURL) data.fotoURL = fotoURL;
+
+    if(editingProdutoId){
+      await updateDoc(doc(db,'produtos',editingProdutoId), data);
+      toast('Produto atualizado!');
+    }else{
+      data.criadoEm = serverTimestamp();
+      if(!fotoURL) data.fotoURL = '';
+      await addDoc(collection(db,'produtos'), data);
+      toast('Produto criado!');
+    }
+    closeProdutoModal();
+  }catch(e){
+    toast('Erro: ' + e.message);
+  }
+  btn.textContent = 'Salvar produto'; btn.disabled = false;
+});
+
+document.getElementById('prodExcluirBtn').addEventListener('click', async ()=>{
+  if(!editingProdutoId) return;
+  if(!confirm('Excluir este produto? Essa ação não pode ser desfeita.')) return;
+  await deleteDoc(doc(db,'produtos',editingProdutoId));
+  toast('Produto excluído');
+  closeProdutoModal();
+});
+
+function renderProdutos(){
+  const grid = document.getElementById('prodGrid');
+  if(produtos.length===0){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="ic">📦</div>Nenhum produto cadastrado ainda.<br>Toque em "+ Novo produto" pra começar.</div>';
+    return;
+  }
+  grid.innerHTML = produtos.map(p=>`
+    <div class="prod-card">
+      <div class="prod-photo" style="${p.fotoURL?`background-image:url('${p.fotoURL}')`:''}">
+        ${!p.fotoURL?'sem foto':''}
+        ${p.estoque<=p.estoqueMinimo ? '<span class="stockflag">estoque baixo</span>':''}
+      </div>
+      <div class="prod-body">
+        <div class="pn">${p.nome}</div>
+        <div class="pc">${p.categoria||'sem categoria'}</div>
+        <div class="pp">${brl(p.precoVenda)}</div>
+        <div class="pe">${p.estoque} em estoque</div>
+        <div class="prod-actions">
+          <button class="btn btn-outline btn-sm" style="flex:1;" data-edit="${p.id}">Editar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('[data-edit]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const p = produtos.find(x=>x.id===b.dataset.edit);
+      openProdutoModal(p);
+    });
+  });
+}
+
+/* ---------------- VENDAS ---------------- */
+let vendaAtual = null; // {produto, qty, custom, customValue}
+
+function renderSellGrid(){
+  const grid = document.getElementById('sellGrid');
+  const ativos = produtos.filter(p=>p.ativo!==false);
+  if(ativos.length===0){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="ic">🛒</div>Cadastre produtos primeiro pra começar a vender.</div>';
+    return;
+  }
+  grid.innerHTML = ativos.map(p=>`
+    <button class="sell-card" data-sell="${p.id}" ${p.estoque<=0?'disabled':''}>
+      <div class="sp" style="${p.fotoURL?`background-image:url('${p.fotoURL}')`:''}"></div>
+      <div class="sb">
+        <div class="sn">${p.nome}</div>
+        <div class="sv">${brl(p.precoVenda)}</div>
+      </div>
+    </button>
+  `).join('');
+  grid.querySelectorAll('[data-sell]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const p = produtos.find(x=>x.id===b.dataset.sell);
+      openVendaModal(p);
+    });
+  });
+}
+
+function openVendaModal(produto){
+  vendaAtual = { produto, qty:1, custom:false };
+  document.getElementById('vendaModalTitle').textContent = produto.nome;
+  document.getElementById('qtyNum').textContent = 1;
+  document.getElementById('customToggle').classList.remove('on');
+  document.getElementById('customPriceField').style.display='none';
+  document.getElementById('customPriceInput').value='';
+  updateVendaTotal();
+  document.getElementById('vendaModalOverlay').style.display='flex';
+}
+function updateVendaTotal(){
+  let total;
+  if(vendaAtual.custom){
+    total = parseFloat(document.getElementById('customPriceInput').value) || 0;
+  }else{
+    total = vendaAtual.produto.precoVenda * vendaAtual.qty;
+  }
+  document.getElementById('vendaTotalDisplay').textContent = brl(total);
+}
+document.getElementById('qtyMinus').addEventListener('click', ()=>{
+  if(vendaAtual.qty>1) vendaAtual.qty--;
+  document.getElementById('qtyNum').textContent = vendaAtual.qty;
+  updateVendaTotal();
+});
+document.getElementById('qtyPlus').addEventListener('click', ()=>{
+  if(vendaAtual.qty < vendaAtual.produto.estoque) vendaAtual.qty++;
+  else toast('Estoque insuficiente');
+  document.getElementById('qtyNum').textContent = vendaAtual.qty;
+  updateVendaTotal();
+});
+document.getElementById('customToggle').addEventListener('click', ()=>{
+  vendaAtual.custom = !vendaAtual.custom;
+  document.getElementById('customToggle').classList.toggle('on', vendaAtual.custom);
+  document.getElementById('customPriceField').style.display = vendaAtual.custom ? 'block' : 'none';
+  updateVendaTotal();
+});
+document.getElementById('customPriceInput').addEventListener('input', updateVendaTotal);
+document.getElementById('vendaCancelBtn').addEventListener('click', ()=>{
+  document.getElementById('vendaModalOverlay').style.display='none';
+});
+
+document.getElementById('vendaConfirmBtn').addEventListener('click', async ()=>{
+  const total = vendaAtual.custom
+    ? (parseFloat(document.getElementById('customPriceInput').value)||0)
+    : vendaAtual.produto.precoVenda * vendaAtual.qty;
+  if(total<=0){ toast('Informe um valor válido'); return; }
+  const btn = document.getElementById('vendaConfirmBtn');
+  btn.textContent='Salvando...'; btn.disabled=true;
+  try{
+    await addDoc(collection(db,'vendas'), {
+      produtoId: vendaAtual.produto.id,
+      produtoNome: vendaAtual.produto.nome,
+      quantidade: vendaAtual.qty,
+      precoCompraUnit: vendaAtual.produto.precoCompra || 0,
+      precoTotal: total,
+      tipoPreco: vendaAtual.custom ? 'personalizado' : 'padrao',
+      vendedorEmail: currentUser.email,
+      vendedorNome: currentUserDoc.nome || currentUser.displayName,
+      criadoEm: serverTimestamp()
+    });
+    await updateDoc(doc(db,'produtos',vendaAtual.produto.id), { estoque: increment(-vendaAtual.qty) });
+    toast('Venda registrada! 🎉');
+    document.getElementById('vendaModalOverlay').style.display='none';
+  }catch(e){
+    toast('Erro: '+e.message);
+  }
+  btn.textContent='Confirmar venda'; btn.disabled=false;
+});
+
+document.getElementById('undoBtn').addEventListener('click', async ()=>{
+  const minhas = vendas.filter(v=>v.vendedorEmail===currentUser.email);
+  if(minhas.length===0){ toast('Você ainda não registrou vendas'); return; }
+  const ultima = minhas[0];
+  if(!confirm(`Desfazer a venda de "${ultima.produtoNome}" (${brl(ultima.precoTotal)})?`)) return;
+  await deleteDoc(doc(db,'vendas',ultima.id));
+  await updateDoc(doc(db,'produtos',ultima.produtoId), { estoque: increment(ultima.quantidade) }).catch(()=>{});
+  toast('Última venda desfeita');
+});
+
+function renderMinhasVendasHoje(){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const minhas = vendas.filter(v=>{
+    if(v.vendedorEmail!==currentUser?.email || !v.criadoEm?.toDate) return false;
+    return v.criadoEm.toDate() >= hoje;
+  });
+  document.getElementById('minhasVendasHoje').textContent = minhas.length + ' vendas suas hoje';
+}
+
+/* ---------------- DASHBOARD ---------------- */
+let chartDias = null;
+function renderDashboard(){
+  const entradas = vendas.reduce((s,v)=>s+(v.precoTotal||0),0);
+  const saidas = vendas.reduce((s,v)=>s+((v.precoCompraUnit||0)*(v.quantidade||0)),0);
+  const lucro = entradas - saidas;
+  const margem = entradas>0 ? (lucro/entradas*100) : 0;
+
+  document.getElementById('kpiEntradas').textContent = brl(entradas);
+  document.getElementById('kpiVendasQtd').textContent = vendas.length + ' vendas';
+  document.getElementById('kpiSaidas').textContent = brl(saidas);
+  document.getElementById('kpiLucro').textContent = brl(lucro);
+  document.getElementById('kpiMargem').textContent = margem.toFixed(1)+'%';
+
+  // trilha
+  const meta = window.__meta || {valorMeta:0, descricao:''};
+  const pct = meta.valorMeta>0 ? Math.min(100, (entradas/meta.valorMeta*100)) : 0;
+  document.getElementById('trailPct').textContent = pct.toFixed(0)+'%';
+  document.getElementById('trailSub').textContent = meta.descricao || 'Meta de arrecadação para o congresso';
+  document.getElementById('trailArrecadado').textContent = brl(entradas);
+  document.getElementById('trailMeta').textContent = 'Meta: ' + brl(meta.valorMeta||0);
+  drawTrail(pct);
+
+  // rankings
+  const porProduto = {};
+  vendas.forEach(v=>{
+    const k = v.produtoNome;
+    if(!porProduto[k]) porProduto[k] = {qtd:0, receita:0, custo:0};
+    porProduto[k].qtd += v.quantidade||0;
+    porProduto[k].receita += v.precoTotal||0;
+    porProduto[k].custo += (v.precoCompraUnit||0)*(v.quantidade||0);
+  });
+  const listaProd = Object.entries(porProduto).map(([nome,d])=>({nome,...d, lucro:d.receita-d.custo}));
+
+  const topQtd = [...listaProd].sort((a,b)=>b.qtd-a.qtd).slice(0,5);
+  document.getElementById('rankQtd').innerHTML = topQtd.length ? topQtd.map((p,i)=>`
+    <div class="rank-row"><div class="rank-name"><span class="rank-badge">${i+1}</span>${p.nome}</div><div class="rank-val">${p.qtd} un</div></div>
+  `).join('') : '<div class="empty">Sem vendas ainda</div>';
+
+  const topMargem = [...listaProd].sort((a,b)=>b.lucro-a.lucro).slice(0,5);
+  document.getElementById('rankMargem').innerHTML = topMargem.length ? topMargem.map((p,i)=>`
+    <div class="rank-row"><div class="rank-name"><span class="rank-badge">${i+1}</span>${p.nome}</div><div class="rank-val lime">${brl(p.lucro)}</div></div>
+  `).join('') : '<div class="empty">Sem vendas ainda</div>';
+
+  const porVend = {};
+  vendas.forEach(v=>{
+    const k = v.vendedorNome || v.vendedorEmail;
+    porVend[k] = (porVend[k]||0) + (v.precoTotal||0);
+  });
+  const topVend = Object.entries(porVend).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('rankVend').innerHTML = topVend.length ? topVend.map(([nome,val],i)=>`
+    <div class="rank-row"><div class="rank-name"><span class="rank-badge">${i+1}</span>${nome}</div><div class="rank-val">${brl(val)}</div></div>
+  `).join('') : '<div class="empty">Sem vendas ainda</div>';
+
+  // vendas por dia (últimos 10 dias com venda)
+  const porDia = {};
+  vendas.forEach(v=>{
+    if(!v.criadoEm?.toDate) return;
+    const d = v.criadoEm.toDate();
+    const k = d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    porDia[k] = (porDia[k]||0) + (v.precoTotal||0);
+  });
+  const dias = Object.keys(porDia).slice(0,10).reverse();
+  const valores = dias.map(d=>porDia[d]);
+
+  const ctx = document.getElementById('chartDias');
+  if(chartDias) chartDias.destroy();
+  chartDias = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:dias, datasets:[{ data:valores, backgroundColor:'#C6FF4D', borderRadius:8, maxBarThickness:34 }]},
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{grid:{color:'#E4E6F0'}, ticks:{callback:v=>'R$'+v}},
+        x:{grid:{display:false}}
+      }
+    }
+  });
+}
+
+function drawTrail(pct){
+  const svg = document.getElementById('trailSvg');
+  const w=600,h=90;
+  const pathD = `M10,70 Q100,20 200,55 T400,45 T590,20`;
+  const checkpoints=[0,25,50,75,100];
+  // approximate marker position along a simple sine-like path using pathLength trick
+  svg.innerHTML = `
+    <path d="${pathD}" fill="none" stroke="#2A2D4A" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>
+    <path id="trailProgress" d="${pathD}" fill="none" stroke="#C6FF4D" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #C6FF4D)"/>
+    ${checkpoints.map(cp=>{
+      const x = 10 + (580*cp/100);
+      return `<circle cx="${x}" cy="70" r="3" fill="${pct>=cp?'#C6FF4D':'#3A3D5A'}" opacity="0"/>`;
+    }).join('')}
+  `;
+  const path = document.getElementById('trailProgress');
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len - (len*pct/100);
+  // marker
+  const pt = path.getPointAtLength(len*pct/100);
+  const marker = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  marker.setAttribute('cx', pt.x); marker.setAttribute('cy', pt.y);
+  marker.setAttribute('r', 7); marker.setAttribute('fill', '#FF3DAE');
+  marker.style.filter = 'drop-shadow(0 0 8px #FF3DAE)';
+  svg.appendChild(marker);
+}
+
+/* ---------------- CONFIG ---------------- */
+document.getElementById('salvarMetaBtn').addEventListener('click', async ()=>{
+  const valorMeta = parseFloat(document.getElementById('metaValorInput').value) || 0;
+  const descricao = document.getElementById('metaDescInput').value.trim();
+  await setDoc(doc(db,'metas','atual'), { valorMeta, descricao });
+  toast('Meta salva!');
+});
+
+document.getElementById('addEmailBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('novoEmailInput').value.trim().toLowerCase();
+  if(!email || !email.includes('@')){ toast('Informe um e-mail válido'); return; }
+  await setDoc(doc(db,'autorizados',emailKey(email)), { email, nome:'', papel:'vendedor', ativo:true }, {merge:true});
+  document.getElementById('novoEmailInput').value='';
+  toast('E-mail liberado!');
+});
+
+function renderEmailList(list){
+  const el = document.getElementById('emailList');
+  if(list.length===0){ el.innerHTML = '<div class="empty">Nenhum e-mail cadastrado</div>'; return; }
+  el.innerHTML = list.map(u=>`
+    <div class="email-row">
+      <span class="em">${u.email||u.id} <span class="role-tag ${u.papel!=='admin'?'vend':''}">${u.papel||'vendedor'}</span></span>
+      <button class="btn btn-danger btn-sm" data-del="${u.id}">Remover</button>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      if(!confirm('Remover este e-mail da lista autorizada?')) return;
+      await deleteDoc(doc(db,'autorizados',b.dataset.del));
+    });
+  });
+}
+</script>
+</body>
+</html>
